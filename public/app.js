@@ -8,6 +8,8 @@ const params = new URLSearchParams(location.hash.slice(1))
 const hostKey = params.get('host') ?? ''
 const invitation = params.get('join') ?? ''
 const bridge = params.get('server') ?? ''
+// Opening an invite or host link in an existing tab can change only the fragment.
+window.addEventListener('hashchange', () => location.reload())
 const apiOrigin = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(bridge) ? bridge : location.origin
 const badBridge = Boolean(bridge && apiOrigin !== bridge)
 const storageKey = 'last-table:' + (bridge ? bridge + ':' : '') + (invitation || (hostKey ? 'host:' + hostKey.slice(0, 12) : 'local'))
