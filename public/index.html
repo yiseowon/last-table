@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101513">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://*.trycloudflare.com; base-uri 'none'; form-action 'none'">
+  <title>막차 식당 · 두 사람의 블러핑</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="shade" aria-hidden="true"></div>
+  <header class="masthead">
+    <a class="wordmark" href="./" aria-label="막차 식당 홈"><span class="mark" aria-hidden="true">✦</span><span>막차 식당<small>THE LAST TABLE</small></span></a>
+    <div class="mast-actions">
+      <span id="connection" class="connection" hidden><i></i><span>연결됨</span></span>
+      <button id="camera" class="top-button" type="button" hidden aria-pressed="false">테이블 보기</button>
+      <button id="sound" class="top-button" type="button" aria-pressed="false">소리 끔</button>
+      <button id="help" class="top-button" type="button">규칙</button>
+    </div>
+  </header>
+  <main>
+    <section id="lobby" class="lobby" aria-label="방 입장">
+      <div class="hero">
+        <p class="eyebrow"><span></span> THE LAST TABLE</p>
+        <h1>막차 식당<span>.</span></h1>
+        <p>두 자리, 여섯 장. 먼저 친구의 거짓말을 잡아라.</p>
+      </div>
+      <aside class="room-panel" aria-label="방 정보">
+        <p class="eyebrow" id="room-label">친구와 1대1</p>
+        <h2 id="room-heading">자리를 잡으세요</h2>
+        <p id="room-hint" class="room-hint"></p>
+        <form id="entry-form">
+          <label for="name">닉네임</label>
+          <input id="name" maxlength="18" autocomplete="nickname" placeholder="닉네임을 입력하세요">
+          <button id="entry" class="primary" type="submit">방 만들기</button>
+        </form>
+        <div id="room-details" hidden>
+          <div id="lobby-players" class="seats"></div>
+          <button id="invite" class="secondary full" type="button">초대 링크 복사</button>
+          <input id="invite-url" aria-label="초대 링크" readonly hidden>
+          <button id="start" class="primary full" type="button">게임 시작</button>
+        </div>
+        <p id="panel-error" class="error" role="alert" hidden></p>
+      </aside>
+    </section>
+
+    <section id="game" class="game" aria-label="게임 테이블" hidden>
+      <div class="table-hud">
+        <div class="seat-hud seat-rival">
+          <span class="eyebrow">상대</span>
+          <strong id="rival-name"></strong>
+          <span id="rival-record" class="seat-record"></span>
+        </div>
+        <div class="table-info">
+          <span id="round" class="eyebrow"></span>
+          <strong id="table-rank"></strong>
+        </div>
+        <div class="seat-hud seat-me">
+          <span class="eyebrow">나</span>
+          <strong id="my-name"></strong>
+          <span id="my-record" class="seat-record"></span>
+        </div>
+      </div>
+
+      <div id="status" class="table-status" aria-live="polite">
+        <strong id="turn-title"></strong>
+        <span id="turn-detail"></span>
+      </div>
+
+      <div class="controls">
+        <div id="hand" class="hand" role="group" aria-label="내 카드"></div>
+        <div class="action-row">
+          <button id="accuse" class="danger" type="button" disabled>라이어!</button>
+          <button id="play" class="primary" type="button" disabled>카드 내기</button>
+          <button id="accept" class="secondary" type="button" hidden>인정하기</button>
+        </div>
+        <p id="selection" class="selection"></p>
+      </div>
+
+      <aside id="verdict" class="verdict" aria-live="polite" hidden>
+        <span id="verdict-kind" class="eyebrow"></span>
+        <h2 id="verdict-title"></h2>
+        <div id="revealed" class="revealed"></div>
+        <div id="lights" class="lights" aria-hidden="true"></div>
+        <p id="verdict-detail"></p>
+        <button id="rematch" class="primary full" type="button" hidden>재대결</button>
+      </aside>
+    </section>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div id="render-warning" class="render-warning" role="status" hidden>이 브라우저에서 3D 장면을 열 수 없어요. 카드 게임은 계속할 수 있어요.</div>
+  </main>
+  <dialog id="rules">
+    <form method="dialog">
+      <span class="eyebrow">THE LAST TABLE</span>
+      <h2>게임 규칙</h2>
+      <p>킹·퀸·잭 각 4장과 조커 2장을 섞어 6장씩 받아요. 남은 2장은 공개되지 않아요.</p>
+      <p>한 번에 1~3장을 뒤집어 내면 이번 테이블의 카드라고 주장해요. 조커는 어느 테이블에서나 맞는 카드예요.</p>
+      <p><b>라이어!</b>를 외치면 상대가 직전에 낸 카드를 공개해요. 전부 진짜라면 지목한 사람이, 거짓 카드가 한 장이라도 있으면 낸 사람이 룰렛 판정을 받아요.</p>
+      <p>각자 여섯 칸 중 하나가 위험 칸이에요. 안전 칸이면 새 라운드로, 위험 칸이면 상대 승리로 이어져요. 상대의 마지막 패를 인정하면 내가 판정을 받아요.</p>
+      <button class="secondary full" value="close">닫기</button>
+    </form>
+  </dialog>
+</body>
+</html>
